@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Abacus Worksheet Generator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  <style>
+    h2 {
+      color: purple;
+      text-align: center;
+      margin-bottom: 10px;
+      font-size: 24px;
+    }
+
+    .abw-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .abw-logo img {
+      height: 50px;
+    }
+
+    .abw-container-box {
+      background: #ffffff;
+      padding: 25px;
+      border-radius: 12px;
+      box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    }
+
+    .abw-form-section {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 20px;
+      justify-content: space-between;
+    }
+
+    .abw-form-group {
+      flex: 1 1 30%;
+      min-width: 150px;
+      display: flex;
+      flex-direction: column;
+      padding: 10px;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      background-color: #fefefe;
+    }
+
+    label {
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      padding: 8px 10px;
+      font-size: 15px;
+      border-radius: 5px;
+      border: 1px solid #aaa;
+      outline: none;
+      transition: border-color 0.3s ease;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      border-color: purple;
+    }
+
+    button {
+      padding: 10px 25px;
+      margin: 10px 7px;
+      background-color: orange;
+      color: white;
+      border: none;
+      border-radius: 5px;
+      cursor: pointer;
+      font-size: 16px;
+      transition: background-color 0.3s ease;
+    }
+
+    button:hover {
+      background-color: darkorange;
+    }
+
+    #abw-worksheet {
+      background: #fff;
+      padding: 20px;
+      margin-top: 25px;
+      border-radius: 10px;
+      border: 1px solid #ccc;
+      min-height: 100px;
+    }
+
+    .abw-problem-grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 25px;
+      margin-top: 20px;
+    }
+
+    .abw-problem {
+      background-color: #ffffff;
+      border: 1px solid #ccc;
+      padding: 15px 25px;
+      border-radius: 8px;
+      font-size: 18px;
+      width: 220px;
+      text-align: left;
+      box-shadow: 0 0 5px rgba(0, 0, 0, 0.05);
+      user-select: none;
+    }
+
+    @media (max-width: 600px) {
+      .abw-form-group {
+        flex: 1 1 100%;
+      }
+
+      .abw-problem {
+        width: 100%;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="abw-container-box">
+    <div class="abw-logo">
+      <img src="https://sp.yimg.com/ib/th/id/OIP.BBGc9qSwZv6tYfeEt1PPTgAAAA?pid=Api&w=148&h=148&c=7&dpr=2&rs=1"
+        alt="Madrasa Logo" />
+      <h2>Internet Madrasha</h2>
+    </div>
+
+    <h2>Abacus Worksheet Generator</h2>
+
+    <div class="abw-form-section">
+      <div class="abw-form-group">
+        <label for="studentName">Student Name:</label>
+        <input type="text" id="studentName" placeholder="Enter student's name" />
+      </div>
+      <div class="abw-form-group">
+        <label for="studentClass">Class:</label>
+        <input type="text" id="studentClass" placeholder="Enter class" />
+      </div>
+      <div class="abw-form-group">
+        <label for="studentRoll">Roll No:</label>
+        <input type="text" id="studentRoll" placeholder="Enter roll number" />
+      </div>
+    </div>
+
+    <div class="abw-form-section">
+      <div class="abw-form-group">
+        <label for="digitCount">Digit Count:</label>
+        <select id="digitCount">
+          <option value="1">1-digit</option>
+          <option value="2">2-digit</option>
+          <option value="3">3-digit</option>
+        </select>
+      </div>
+      <div class="abw-form-group">
+        <label for="operation">Operation:</label>
+        <select id="operation">
+          <option value="+">Addition</option>
+          <option value="-">Subtraction</option>
+          <option value="*">Multiplication</option>
+          <option value="/">Division</option>
+          <option value="mix">Mixed</option>
+        </select>
+      </div>
+      <div class="abw-form-group">
+        <label for="count">How many problems?</label>
+        <input type="number" id="count" value="10" min="1" max="100" />
+      </div>
+    </div>
+
+    <div style="text-align:center;">
+      <button onclick="generateWorksheet()">Generate</button>
+      <button onclick="downloadPDF()">Download PDF</button>
+    </div>
+
+    <div id="abw-worksheet"></div>
+  </div>
+
+  <script>
+    function getRandomNumber(digits) {
+      const min = Math.pow(10, digits - 1);
+      const max = Math.pow(10, digits) - 1;
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function generateWorksheet() {
+      const digitCount = parseInt(document.getElementById('digitCount').value);
+      const operation = document.getElementById('operation').value;
+      const count = parseInt(document.getElementById('count').value);
+      const name = document.getElementById("studentName").value || "";
+      const cls = document.getElementById("studentClass").value || "";
+      const roll = document.getElementById("studentRoll").value || "";
+
+      let html = `<h3 style="text-align:center;">Abacus Worksheet</h3>`;
+      html += `<p style="text-align:center;">Name: ${name} &nbsp;&nbsp; Class: ${cls} &nbsp;&nbsp; Roll: ${roll}</p>`;
+      html += `<p style="text-align:center;">Date: ${new Date().toLocaleDateString()}</p><hr>`;
+      html += `<div class="abw-problem-grid">`;
+
+      for (let i = 1; i <= count; i++) {
+        let op = operation;
+        if (operation === 'mix') {
+          const ops = ['+', '-', '*', '/'];
+          op = ops[Math.floor(Math.random() * ops.length)];
+        }
+
+        const a = getRandomNumber(digitCount);
+        const b = getRandomNumber(digitCount);
+
+        if (op === '/' && b === 0) {
+          i--;
+          continue;
+        }
+
+        html += `<div class="abw-problem">${i}.&nbsp;&nbsp;&nbsp;${a} ${op} ${b} = ____________</div>`;
+      }
+
+      html += `</div>`;
+      document.getElementById('abw-worksheet').innerHTML = html;
+    }
+
+    async function downloadPDF() {
+      const { jsPDF } = window.jspdf;
+      const doc = new jsPDF();
+      const pageWidth = doc.internal.pageSize.getWidth();
+      let y = 20;
+
+      const name = document.getElementById("studentName").value || "";
+      const cls = document.getElementById("studentClass").value || "";
+      const roll = document.getElementById("studentRoll").value || "";
+
+      // ---- Logo বসানো ----
+      const img = new Image();
+      img.src = "https://onlinemadrasabd.com/wp-content/uploads/2025/07/internet-madrasha.png";
+
+      img.onload = function () {
+        const maxWidth = 40;
+        const aspectRatio = img.width / img.height;
+        const logoWidth = maxWidth;
+        const logoHeight = maxWidth / aspectRatio;
+
+        const logoX = (pageWidth - logoWidth) / 2;
+        const logoY = 10;
+
+        doc.addImage(img, "PNG", logoX, logoY, logoWidth, logoHeight);
+
+        y = logoY + logoHeight + 10;
+
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(16);
+        doc.text("Internet Madrasha", pageWidth / 2, y, null, null, "center");
+        y += 10;
+
+        doc.setFontSize(14);
+        doc.text("Abacus Worksheet", pageWidth / 2, y, null, null, "center");
+        y += 15;
+
+        doc.setFont("helvetica", "normal");
+        doc.setFontSize(12);
+        doc.text(`Name: ${name}`, 10, y);
+        doc.text(`Class: ${cls}`, 70, y);
+        doc.text(`Roll No: ${roll}`, 130, y);
+        y += 10;
+
+        const date = new Date().toLocaleDateString();
+        doc.text(`Date: ${date}`, 10, y);
+        y += 20;
+
+        const problems = document.querySelectorAll("#abw-worksheet .abw-problem");
+        let colWidth = 60;
+        let col = 0;
+
+        problems.forEach((problem) => {
+          if (y > 280) {
+            doc.addPage();
+            y = 20;
+            col = 0;
+          }
+
+          let x = 10 + col * colWidth;
+          doc.text(problem.textContent, x, y);
+
+          col++;
+          if (col === 3) {
+            col = 0;
+            y += 10;
+          }
+        });
+
+        doc.save("abacus-worksheet.pdf");
+      };
+    }
+  </script>
+</body>
+
+</html>
